@@ -337,6 +337,13 @@
       log("Portal event", data && data.type);
       var validationError = validatePlatformMessage(data);
       if (validationError) {
+        if (validationError === "Message type is not a string") {
+          var knownFields = ["type", "event", "action", "source", "data", "payload", "message", "name"];
+          var present = knownFields.filter(function(key) {
+            return Object.prototype.hasOwnProperty.call(data, key);
+          });
+          validationError += " (payload=object, type=" + typeof data.type + ", known_fields=" + (present.join(",") || "none") + ", field_count=" + Object.keys(data).length + ")";
+        }
         emitter.emit(
           "error",
           makeError(ErrorCodes.INVALID_PAYLOAD, validationError)
